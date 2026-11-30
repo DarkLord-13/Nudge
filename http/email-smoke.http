@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:8080
+
+### Check readiness and generate a unique template name
+GET {{baseUrl}}/actuator/health/readiness
+
+> {%
+client.test("Nudge is ready", function () {
+  client.assert(response.status === 200, "Expected HTTP 200");
+  client.assert(response.body.status === "UP", "Nudge readiness is not UP");
+});
+client.global.set("templateName", "http-smoke-" + Date.now());
+%}
+
+### Create an email template
+# Run http/admin.http first to create and store apiKey.
+# Replace recipientEmail with an address you control when prompted.
+# @name createTemplate
+POST {{baseUrl}}/v1/templates
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "name": "{{templateName}}",
+  "channel": "EMAIL",
+  "sensitive": false,
+  "subject": "Nudge HTTP smoke test",
+  "textBody": "Your Nudge email smoke test worked.",
+  "htmlBody": null
+}
+
+> {%
+client.test("template created", function () {
+  client.assert(response.status === 201, "Expected HTTP 201");
+});
+%}
+
+### Publish the template as the live version
+POST {{baseUrl}}/v1/templates/{{templateName}}/versions/1/publish
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "live": true
+}
+
+> {%
+client.test("template published", function () {
+  client.assert(response.status === 200, "Expected HTTP 200");
+});
+%}
+
+### Send a test email
+# This sends a real email through SendGrid and may incur provider charges.
+# @name sendEmail
+POST {{baseUrl}}/v1/notifications
+Authorization: Bearer {{apiKey}}
+Idempotency-Key: {{$uuid}}
+Content-Type: application/json
+
+{
+  "channel": "EMAIL",
+  "to": "{{recipientEmail}}",
+  "template": "{{templateName}}"
+}
+
+> {%
+client.test("notification accepted", function () {
+  client.assert(response.status === 202, "Expected HTTP 202");
+});
+client.global.set("notificationId", response.body.id);
+%}
+
+### Check notification status
+GET {{baseUrl}}/v1/notifications/{{notificationId}}
+Authorization: Bearer {{apiKey}}
+
+> {%
+client.test("notification status returned", function () {
+  client.assert(response.status === 200, "Expected HTTP 200");
+});
+%}

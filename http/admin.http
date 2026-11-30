@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:8080
+
+### Readiness
+GET {{baseUrl}}/actuator/health/readiness
+
+### Create a tenant
+# Set adminToken when the HTTP client prompts for the unresolved variable.
+# @name createTenant
+POST {{baseUrl}}/admin/tenants
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "HTTP client test",
+  "planId": "STARTER"
+}
+
+> {%
+client.test("tenant created", function () {
+  client.assert(response.status === 201, "Expected HTTP 201");
+});
+client.global.set("tenantId", response.body.id);
+%}
+
+### Create an API key for the tenant
+# @name createApiKey
+POST {{baseUrl}}/admin/tenants/{{tenantId}}/keys
+Authorization: Bearer {{adminToken}}
+
+> {%
+client.test("API key created", function () {
+  client.assert(response.status === 201, "Expected HTTP 201");
+});
+client.global.set("apiKey", response.body.key);
+%}

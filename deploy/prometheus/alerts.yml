@@ -1,0 +1,33 @@
+groups:
+  - name: nudge-delivery
+    rules:
+      - alert: NudgeOutboxOverdue
+        expr: max by (priority) (nudge_outbox_oldest_ready_seconds) > 30
+        for: 5m
+        annotations:
+          summary: "Ready notification work is not reaching RabbitMQ"
+      - alert: NudgeWebhookOverdue
+        expr: max(nudge_webhook_oldest_due_seconds) > 120
+        for: 5m
+        annotations:
+          summary: "Ready customer webhooks are not being dispatched"
+      - alert: NudgeProviderOutcomeUnknown
+        expr: sum(increase(nudge_delivery_unresolved_total[15m])) > 0
+        annotations:
+          summary: "Nudge could not confirm delivery and did not resend"
+      - alert: NudgeBacklogSamplingStale
+        expr: time() - nudge_backlog_sample_timestamp_seconds > 60
+        for: 2m
+        annotations:
+          summary: "The Nudge API backlog sampler has stopped reporting"
+      - alert: NudgeNotificationPartitionMaintenanceFailed
+        expr: increase(nudge_partition_maintenance_failures_total[15m]) > 0
+        annotations:
+          summary: "Notification month partitions could not be maintained"
+      - alert: NudgeNotificationPartitionMaintenanceStale
+        expr: |
+          max(nudge_partition_maintenance_last_success_timestamp_seconds) > 0
+          and time() - max(nudge_partition_maintenance_last_success_timestamp_seconds) > 172800
+        for: 10m
+        annotations:
+          summary: "Notification partition maintenance has not succeeded in two days"
