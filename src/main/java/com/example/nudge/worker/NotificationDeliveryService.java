@@ -15,6 +15,7 @@ import com.example.nudge.persistence.Suppression;
 import com.example.nudge.persistence.SuppressionRepository;
 import com.example.nudge.persistence.TenantRepository;
 import com.example.nudge.provider.ProviderGateway;
+import com.example.nudge.provider.Providers;
 import com.example.nudge.security.CryptoService;
 import com.example.nudge.webhook.WebhookEventService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -81,7 +82,8 @@ public class NotificationDeliveryService {
             return;
         }
 
-        String providerId = "EMAIL".equals(job.getChannel()) ? "sendGrid" : "twilio";
+        String providerId = "EMAIL".equals(job.getChannel())
+                ? Providers.SEND_GRID.getProvider() : Providers.TWILIO.getProvider();
         ProviderGateway.SendRequest request;
         try {
             request = prepare(job, providerId);
