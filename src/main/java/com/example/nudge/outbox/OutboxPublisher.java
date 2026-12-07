@@ -34,7 +34,7 @@ public class OutboxPublisher {
     private final RabbitTemplate rabbitTemplate;
 
     @Value("${notify.outbox.batch-size:200}")
-    private final int batchSize;
+    private int batchSize;
 
     @Scheduled(fixedDelayString = "${notify.outbox.poll-interval:500}")
     public void publishReady() {

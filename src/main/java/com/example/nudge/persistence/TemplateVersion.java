@@ -46,6 +46,16 @@ public class TemplateVersion {
     public boolean isPublished() { return "PUBLISHED".equals(status); }
     public boolean isDraft() { return "DRAFT".equals(status); }
 
+    public void updateDraft(String subject, String textBody, String htmlBody, String[] variables) {
+        if (!isDraft()) {
+            throw new IllegalStateException("Published template versions are immutable");
+        }
+        this.subject = subject;
+        this.textBody = textBody;
+        this.htmlBody = htmlBody;
+        this.variables = variables.clone();
+    }
+
     public void publish(OffsetDateTime now) {
         if (!isDraft()) {
             throw new IllegalStateException("Only draft versions can be published");

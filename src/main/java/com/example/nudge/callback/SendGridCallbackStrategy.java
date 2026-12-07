@@ -29,7 +29,7 @@ public class SendGridCallbackStrategy implements CallbackStrategy {
     private final ObjectMapper objectMapper;
 
     @Value("${notify.sendgrid.event-public-key:}")
-    private final String sendGridPublicKey;
+    private String sendGridPublicKey;
 
     @Override
     public CallbackProvider provider() {

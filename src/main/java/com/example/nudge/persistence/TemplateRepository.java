@@ -8,10 +8,10 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
-import com.example.nudge.persistence.Template;
 
 public interface TemplateRepository extends JpaRepository<Template, UUID> {
     Optional<Template> findByTenantIdAndName(UUID tenantId, String name);
+    List<Template> findByTenantIdOrderByName(UUID tenantId);
     List<Template> findByTenantIdAndLiveVersionIdIsNotNullOrderByName(UUID tenantId, Pageable page);
 
     /** Serializes version allocation and publication for a single template. */

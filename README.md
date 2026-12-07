@@ -62,18 +62,9 @@ The returned API key is shown once. Create a template with `POST /v1/templates`,
 
 ## React dashboard
 
-Rebuild the Compose stack, then open [http://localhost:8080/app/](http://localhost:8080/app/). Dashboard users belong to an existing tenant; the admin token and API keys are not dashboard credentials. Provision the first account using the `$admin` and `$tenant` from the bootstrap step (or use an existing tenant ID):
+Open [http://localhost:8080/app/](http://localhost:8080/app/), create an account from the sign-in screen, and then sign in. Signup creates a STARTER tenant and its initial dashboard user; it does not require the internal admin token. In the dashboard, use **Templates** to create a template draft, edit and publish versions, and choose or roll back the live version. Published versions are immutable. Use **Send a test** to send from a live template. Dashboard login and signup are rate-limited per account without placing email addresses in Redis keys.
 
-```powershell
-$email = Read-Host 'Dashboard email'
-$secret = Read-Host 'Dashboard password (at least 12 characters)' -AsSecureString
-$credential = [pscredential]::new($email, $secret)
-Invoke-RestMethod -Method Post -Uri "http://localhost:8080/admin/tenants/$($tenant.id)/dashboard-users" `
-  -Headers $admin -ContentType application/json `
-  -Body (@{ email = $email; password = $credential.GetNetworkCredential().Password } | ConvertTo-Json)
-```
-
-Sign in to browse notifications, inspect delivery attempts, or queue a real test notification. The test-send form lists live templates for the signed-in tenant. Dashboard login is rate-limited per account without placing email addresses in Redis keys. To work on the UI locally, run `npm ci` and `npm run dev` in `frontend` with Node 22 and the backend running on port 8080, then open `http://localhost:5173/app/`. The Docker image bundles the UI; a plain Maven build does not. In production, serve through HTTPS, set `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`, keep admin routes private, and run Flyway before deploying if runtime migrations are disabled.
+To work on the UI locally, run `npm ci` and `npm run dev` in `frontend` with Node 22 and the backend running on port 8080, then open `http://localhost:5173/app/`. The Docker image bundles the UI; a plain Maven build does not. In production, serve through HTTPS, set `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`, keep admin routes private, and run Flyway before deploying if runtime migrations are disabled.
 
 ## IDE HTTP client smoke tests
 
@@ -81,7 +72,7 @@ Open `http/admin.http` and run the requests in order. When prompted, use the `NO
 
 ## Current implementation boundary
 
-The backend includes tenant/key bootstrap and authentication, rate limiting, templates and rendering, idempotent notification acceptance, encryption and suppression checks, the outbox/RabbitMQ send path, provider callbacks, status/cancel APIs, janitor recovery, and signed client webhooks. The React dashboard supports account sign-in, history and detail, and test sends. Dashboard account recovery and management screens, sender-domain verification, provider lookup, Redis quota recovery, Kubernetes manifests, and the complete LLD test suite are not implemented yet.
+The backend includes tenant/key bootstrap and authentication, rate limiting, templates and rendering, idempotent notification acceptance, encryption and suppression checks, the outbox/RabbitMQ send path, provider callbacks, status/cancel APIs, janitor recovery, and signed client webhooks. The React dashboard supports public account signup, notification history and detail, template creation and version lifecycle, and test sends. Dashboard account recovery and management screens, sender-domain verification, provider lookup, Redis quota recovery, Kubernetes manifests, and the complete LLD test suite are not implemented yet.
 
 The project currently retains the provided Maven layout instead of the LLD's proposed Gradle `backend/` directory. The runtime dependencies and Java/Spring versions follow the LLD.
 

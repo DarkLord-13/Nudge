@@ -32,5 +32,6 @@ export function Login({ onLogin }: { onLogin: () => Promise<void> }) {
       <Notice>{error}</Notice>
       <button disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
     </form>
+    <p className="setup-link">New to Nudge? <a href="#/signup">Create an account</a></p>
   </main>;
 }

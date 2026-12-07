@@ -29,7 +29,8 @@ class DashboardSecurity {
     @Bean
     SecurityFilterChain dashboardChain(HttpSecurity http, RateLimitService limits, CryptoService crypto) throws Exception {
         return http.securityMatcher("/app/api/**")
-                .authorizeHttpRequests(rules -> rules.requestMatchers("/app/api/csrf", "/app/api/login").permitAll()
+                .authorizeHttpRequests(rules -> rules.requestMatchers(
+                                "/app/api/csrf", "/app/api/login", "/app/api/signup").permitAll()
                         .anyRequest().hasRole("DASHBOARD"))
                 .requestCache(cache -> cache.disable())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(

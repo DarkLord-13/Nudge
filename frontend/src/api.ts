@@ -4,6 +4,19 @@ export type MessageRow = {
 };
 export type HistoryPage = { items: MessageRow[]; nextCursor: string | null };
 export type TemplateOption = { name: string; channel: string };
+export type TemplateSummary = {
+  name: string; channel: string; sensitive: boolean; liveVersion: number | null;
+  latestVersion: number | null; latestStatus: 'DRAFT' | 'PUBLISHED' | null;
+};
+export type TemplateVersion = {
+  version: number; status: 'DRAFT' | 'PUBLISHED'; subject: string | null;
+  textBody: string; htmlBody: string | null; variables: string[];
+};
+export type TemplateDetails = {
+  name: string; channel: string; sensitive: boolean; liveVersion: number | null;
+  versions: TemplateVersion[];
+};
+export type SignupResult = { email: string; tenantName: string };
 export type Message = {
   id: string; channel: string; priority: string; status: string; status_reason: string | null;
   recipient_masked: string; created_at: string; updated_at: string; final: boolean;
@@ -53,16 +66,48 @@ async function post(path: string, body?: BodyInit, headers?: HeadersInit): Promi
 
 export const api = {
   me: () => getJson<Session>('/me'),
+  async signup(organizationName: string, email: string, password: string): Promise<SignupResult> {
+    const response = await post('/signup', JSON.stringify({ organizationName, email, password }), {
+      'Content-Type': 'application/json',
+    });
+    return response.json();
+  },
   async login(email: string, password: string): Promise<void> {
     await post('/login', new URLSearchParams({ email, password }));
   },
   async logout(): Promise<void> {
     await post('/logout');
   },
+  templateList: () => getJson<TemplateSummary[]>('/templates'),
+  templateDetail: (name: string) => getJson<TemplateDetails>(`/templates/${encodeURIComponent(name)}`),
+  async createTemplate(payload: string): Promise<{ name: string; version: number; status: string }> {
+    return (await post('/templates', payload, { 'Content-Type': 'application/json' })).json();
+  },
+  async addTemplateVersion(name: string): Promise<{ name: string; version: number; status: string }> {
+    return (await post(`/templates/${encodeURIComponent(name)}/versions`)).json();
+  },
+  async saveTemplateDraft(name: string, version: number, payload: string): Promise<void> {
+    const csrf = await csrfOptions();
+    await request(`/templates/${encodeURIComponent(name)}/versions/${version}`, {
+      method: 'PUT', body: payload,
+      headers: { 'Content-Type': 'application/json', ...csrf.headers },
+    });
+  },
+  async publishTemplate(name: string, version: number, live: boolean): Promise<void> {
+    await post(`/templates/${encodeURIComponent(name)}/versions/${version}/publish`,
+      JSON.stringify({ live }), { 'Content-Type': 'application/json' });
+  },
+  async setLiveTemplate(name: string, version: number): Promise<void> {
+    const csrf = await csrfOptions();
+    await request(`/templates/${encodeURIComponent(name)}/live`, {
+      method: 'PUT', body: JSON.stringify({ version }),
+      headers: { 'Content-Type': 'application/json', ...csrf.headers },
+    });
+  },
   history: (cursor?: string) =>
     getJson<HistoryPage>(cursor ? `/messages?cursor=${encodeURIComponent(cursor)}` : '/messages'),
   detail: (id: string, signal: AbortSignal) => getJson<Message>(`/messages/${encodeURIComponent(id)}`, { signal }),
-  templates: () => getJson<TemplateOption[]>('/templates'),
+  templates: () => getJson<TemplateOption[]>('/templates/live'),
   async send(payload: string, key: string): Promise<{ id: string }> {
     const response = await post('/messages', payload, {
       'Content-Type': 'application/json',
@@ -71,3 +116,8 @@ export const api = {
     return response.json();
   },
 };
+
+async function csrfOptions(): Promise<{ headers: Record<string, string> }> {
+  const csrf = await getJson<{ headerName: string; token: string }>('/csrf');
+  return { headers: { [csrf.headerName]: csrf.token } };
+}

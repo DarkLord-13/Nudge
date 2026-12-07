@@ -26,10 +26,10 @@ public class TwilioCallbackStrategy implements CallbackStrategy {
     private final ObjectMapper objectMapper;
 
     @Value("${notify.twilio.auth-token:}")
-    private final String twilioToken;
+    private String twilioToken;
 
     @Value("${notify.public-base-url:}")
-    private final String publicBaseUrl;
+    private String publicBaseUrl;
 
     @Override
     public CallbackProvider provider() {

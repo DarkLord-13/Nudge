@@ -45,7 +45,7 @@ public class Janitor {
     private final DeliveryMetrics metrics;
 
     @Value("${notify.janitor.batch-size:200}")
-    private final int batchSize;
+    private int batchSize;
 
     /**
      * Checks for stuck notifications, handles expired work, and removes old data.

@@ -62,7 +62,7 @@ class DashboardController {
                 () -> notifications.status(id));
     }
 
-    @GetMapping("/templates")
+    @GetMapping("/templates/live")
     /** Lists the signed-in tenant's published templates for the test-send form. */
     List<DashboardHistory.TemplateOption> templates(Principal principal) {
         return history.liveTemplates(accounts.requireTenant(principal.getName()).getId());

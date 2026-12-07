@@ -15,7 +15,6 @@ import com.example.nudge.persistence.Suppression;
 import com.example.nudge.persistence.SuppressionRepository;
 import com.example.nudge.persistence.TenantRepository;
 import com.example.nudge.provider.ProviderGateway;
-import com.example.nudge.provider.Providers;
 import com.example.nudge.security.CryptoService;
 import com.example.nudge.webhook.WebhookEventService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -58,11 +57,11 @@ public class NotificationDeliveryService {
     private final DeliveryMetrics metrics;
 
     @Value("${notify.senders.email:}")
-    private final String emailFrom;
+    private String emailFrom;
     @Value("${notify.senders.sms:}")
-    private final String smsFrom;
+    private String smsFrom;
     @Value("${notify.worker.lease-seconds:60}")
-    private final Duration lease;
+    private Duration lease;
 
 
     /** Commits the attempt before calling the provider; a broker redelivery cannot repeat that call. */

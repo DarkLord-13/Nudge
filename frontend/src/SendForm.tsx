@@ -56,7 +56,7 @@ export function SendForm() {
         <label>Live template<select key={channel} name="template" required disabled={!choices?.length}>
           <option value="">{choices?.length ? 'Choose a template' : 'No live templates for this channel'}</option>
           {choices?.map(template => <option key={template.name}>{template.name}</option>)}</select></label>
-        {choices && !choices.length && <p className="muted">Publish a template and make it live using the existing templates API.</p>}
+        {choices && !choices.length && <p className="muted">No live templates yet. <a href="#/templates/new">Create a template</a> and publish it.</p>}
         <label>Recipient<input key={`${channel}-recipient`} name="to" type={channel === 'EMAIL' ? 'email' : 'tel'}
           placeholder={channel === 'EMAIL' ? 'you@example.com' : '+15551234567'} required /></label>
         <label>Priority<select name="priority" defaultValue="NORMAL">
