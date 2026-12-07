@@ -29,6 +29,9 @@ public class IdempotencyKey {
 
     private OffsetDateTime expiresAt;
 
+    protected IdempotencyKey() {
+    }
+
     public IdempotencyKey(UUID tenant, String key, String notification, byte[] hash, OffsetDateTime now) {
         id = new Key(tenant, key);
         renew(notification, hash, now);

@@ -33,6 +33,9 @@ public class ApiKey {
     private OffsetDateTime lastUsedAt;
     private OffsetDateTime revokedAt;
 
+    protected ApiKey() {
+    }
+
     public ApiKey(Tenant tenant, byte[] hash, String prefix, OffsetDateTime now) {
         id = UUID.randomUUID();
         this.tenant = tenant;

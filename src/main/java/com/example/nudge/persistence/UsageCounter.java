@@ -18,6 +18,9 @@ public class UsageCounter {
 
     private long sentCount;
 
+    protected UsageCounter() {
+    }
+
     public UsageCounter(UUID tenantId, String month, String channel) {
         id = new Key(tenantId, month, channel);
     }
@@ -33,6 +36,9 @@ public class UsageCounter {
         private String month;
 
         private String channel;
+
+        protected Key() {
+        }
 
         public Key(UUID tenantId, String month, String channel) {
             this.tenantId = tenantId;
